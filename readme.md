@@ -1,12 +1,11 @@
 ## DonDe-Open algorithm
-* any-probability any-dimension explainable AI for continued similarity of structured data
-* it is strongly suggested to read our preprint before moving on
-* Preprint downloadable from preprints.org here or an updated version on Github here or latest version from our official website here
+* explainable AI for structured data
+* our preprint ***Discovering Feature-Value Effects to a Target as Probabilistic Rules***
+* it is highly suggested to read our preprint before moving on, preprint downloadable from preprints.org here or an updated version on Github here or latest version from our official website here
 
 #### main features
 * any-probability and any-dimension explainability for structured data
-* multi-objective optimization to obtain a full set of Optimal TradeOff Points (OTOP) for decision-making
-* credibility of OTOPs are calculated for reference
+* a full set of Optimal Trade-Off Points (OTOP) for decision-making obtained through multi-objective optimisation 
 
 #### installation
 * pip install -r requirements.txt
@@ -23,9 +22,6 @@
 * macos
 * python 3.10
 
-#### Limitations
-* This algorithm needs further polishing on implementation details, refinement of parameters, improvement on classification accuracy, literature review, comparison tests and collecting experimental results
-
 ## BenAI Lab
-* [Homepage on GitHub](https://ben-ai-lab.github.io)
+* [homepage on github](https://ben-ai-lab.github.io)
 * [official website](http://benai.com.cn/en/benai-lab)
