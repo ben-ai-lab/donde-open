@@ -54,12 +54,12 @@ _USER_CONFIG = {
 }
 
 USER_CONFIG = {
-    "dataset": _DATASET_DIR / "rice_cammeo_osmancik.csv",
-    "target_column": "Class",
-    "target_value": ["Osmancik"],
-    "features": ["Area", "Eccentricity"],
-    # available features: Area,Perimeter,Major_Axis_Length,Minor_Axis_Length,Eccentricity,Convex_Area,Extent
-    # available target values: Cammeo,Osmancik
+    "dataset": _DATASET_DIR / "iris.csv",
+    "target_column": "species",
+    "target_value": ["Iris-setosa"],
+    "features": ["sepal_length"],
+    # available features: sepal_length,sepal_width,petal_length,petal_width
+    # available target values: Iris-setosa,Iris-virginica
 }
 
 donde_settings = build_config(**USER_CONFIG)

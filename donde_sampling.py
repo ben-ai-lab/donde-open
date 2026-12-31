@@ -13,6 +13,7 @@ from itertools import product
 from typing import Dict, List, Tuple, Union
 
 from settings import donde_settings
+from norm_de_norm import normalize, save_stats, build_meta, NORM_STATS_FILENAME
 
 np.random.seed(42)
 
@@ -66,7 +67,9 @@ def read_data() -> pd.DataFrame:
 
 
 # 预处理：目标列二值化 + 按目标类范围裁剪 + min-max 归一化
-def preprocessing(D: pd.DataFrame) -> pd.DataFrame:
+# 返回 (归一化后的 DataFrame, norm_stats)；norm_stats 是本次归一化实际使用的参数，
+# 由调用方与结果一同落盘（保证归一化参数和本次数据集/配置严格配对）
+def preprocessing(D: pd.DataFrame):
     df = D.copy()
     target_value = [str(v) for v in DONDE_SETTINGS["target_value"]]
     features = [str(f) for f in DONDE_SETTINGS["features"]]
@@ -80,25 +83,24 @@ def preprocessing(D: pd.DataFrame) -> pd.DataFrame:
 
     if len(df_MTS) == 0:
         print("警告: 没有找到目标样本！")
-        return df
+        return df, {}
 
     # 用目标类在该特征上的范围裁剪全体数据
     stats = {f: {"min": df_MTS[f].min(), "max": df_MTS[f].max()} for f in features}
 
+    # 归一化（min-max），并记录每个特征实际使用的 min/max 供反归一化使用
+    norm_stats = {}
     for f in features:
         mi, ma = stats[f]["min"], stats[f]["max"]
         df = df[(df[f] >= mi) & (df[f] <= ma)]
         if len(df) > 0:
-            minval, maxval = df[f].min(), df[f].max()
-            if maxval > minval:
-                df[f] = (df[f] - minval) / (maxval - minval)
-            else:
-                df[f] = 0.0
+            df, stat = normalize(df, [f])
+            norm_stats.update(stat)
 
     print(f"原始数据集大小: {len(D)}")
     print(f"目标样本数量: {len(df_MTS)}")
     print(f"预处理后数据集大小: {len(df)}")
-    return df.reset_index(drop=True)
+    return df.reset_index(drop=True), norm_stats
 
 
 # 指标函数（仅连续区间规则）
@@ -694,10 +696,14 @@ if __name__ == "__main__":
     D = read_data()
     print("特征列表:", [str(f) for f in DONDE_SETTINGS["features"]])
 
-    DP = preprocessing(D)
+    DP, norm_stats = preprocessing(D)
 
     output_dir = DONDE_SETTINGS.get("output_dir", "tmp/")
     os.makedirs(output_dir, exist_ok=True)
+    # 删除上一次运行遗留的归一化参数，避免与新数据集/新配置混淆
+    stats_path = os.path.join(output_dir, NORM_STATS_FILENAME)
+    if os.path.exists(stats_path):
+        os.remove(stats_path)
 
     sampling_method = DONDE_SETTINGS.get("sampling", "exhaustive")
     # precise 等价降级为 proportional + exhaustive
@@ -728,3 +734,11 @@ if __name__ == "__main__":
     base_path = os.path.join(output_dir, "donde_base.csv")
     obs_SS_df.to_csv(base_path, index=False)
     print(f"OK obs结果已保存至 {base_path}")
+
+    # 归一化参数与采样结果在同一次成功运行里一起落盘，并记录数据集身份，供反归一化配对校验
+    meta = build_meta(
+        DONDE_SETTINGS["dataset"], DONDE_SETTINGS["target_column"],
+        DONDE_SETTINGS["target_value"], [str(f) for f in DONDE_SETTINGS["features"]],
+    )
+    save_stats(norm_stats, stats_path, meta=meta)
+    print(f"OK 归一化参数已保存至 {stats_path}")
